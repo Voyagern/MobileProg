@@ -1,1736 +1,289 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'course_display.dart';
 
 
 void main() {
-  runApp(FlutterApp());
+  runApp(const FlutterApp());
 }
 
 class FlutterApp extends StatelessWidget {
+  const FlutterApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(390, 844), // dimensiunea de bază din Figma
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          home: Scaffold(
-            backgroundColor: Colors.white,
-            body: SingleChildScrollView(
-              child: Center(
-                child: Container(
-                  width: 1.w.sw, // 1.sw = 100% din lățimea ecranului
-                  child: Column(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      HomeScreen(),
-                    ],
+    return MaterialApp(
+      title: 'Responsive Lab2 - Local Images',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: 'Plus Jakarta Sans'),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.teal[800],
+        title: const Text(
+          'Welcome Sidra',
+          style: TextStyle(color: Colors.white),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: height * 0.02),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 🔍 Search Bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(50),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: const [
+                  Icon(Icons.search, color: Colors.grey),
+                  SizedBox(width: 10),
+                  Text('Search', style: TextStyle(color: Colors.grey)),
+                ],
+              ),
+            ),
+
+            SizedBox(height: height * 0.03),
+
+            const Text(
+              'Continue Watching',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF00434C)),
+            ),
+            SizedBox(height: height * 0.02),
+
+            _buildCourseCard(
+              context,
+              image: "assets/img/laptop.jpg",
+              title: "UI/UX Design Essentials",
+              subtitle: "Tech Innovations University",
+              progress: 0.79,
+            ),
+            SizedBox(height: height * 0.02),
+            _buildCourseCard(
+              context,
+              image: "assets/img/tableta.jpg",
+              title: "Graphic Design Fundamentals",
+              subtitle: "Creative Arts Institute",
+              progress: 0.35,
+            ),
+
+            SizedBox(height: height * 0.04),
+
+            // 📂 Categories Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text(
+                  'Categories',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF00434C)),
+                ),
+                Text('See All', style: TextStyle(decoration: TextDecoration.underline, color: Colors.grey)),
+              ],
+            ),
+            SizedBox(height: height * 0.02),
+
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _buildCategoryChip("Graphic Design"),
+                _buildCategoryChip("User Interface"),
+                _buildCategoryChip("User Experience"),
+              ],
+            ),
+
+            SizedBox(height: height * 0.04),
+
+            // 💡 Suggestions Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text(
+                  'Suggestions for You',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF00434C)),
+                ),
+                Text('See All', style: TextStyle(decoration: TextDecoration.underline, color: Colors.grey)),
+              ],
+            ),
+            SizedBox(height: height * 0.02),
+            SizedBox(
+              height: height * 0.28,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _buildSmallCourse("Typography & Layout Design", "assets/img/laptopcurs.jpg"),
+                  _buildSmallCourse("Branding & Identity Design", "assets/img/curs2.jpg"),
+                  _buildSmallCourse("Web Design Fundamentals", "assets/img/curs3.jpg"),
+                ],
+              ),
+            ),
+
+            SizedBox(height: height * 0.04),
+
+            // 🏆 Top Courses Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text(
+                  'Top Courses',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF00434C)),
+                ),
+                Text('See All', style: TextStyle(decoration: TextDecoration.underline, color: Colors.grey)),
+              ],
+            ),
+            SizedBox(height: height * 0.02),
+            SizedBox(
+              height: height * 0.28,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _buildSmallCourse("Animation & Motion Graphics", "assets/img/curs4.jpg"),
+                  _buildSmallCourse("Game Design & Development", "assets/img/curs5.jpg"),
+                  _buildSmallCourse("Product Design & Innovation", "assets/img/curs6.jpg"),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 🧱 COMPONENTE UI
+
+  static Widget _buildCategoryChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFF00707E), width: 1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(color: Color(0xFF00434C), fontSize: 14),
+      ),
+    );
+  }
+
+  static Widget _buildCourseCard(
+      BuildContext context, {
+        required String image,
+        required String title,
+        required String subtitle,
+        required double progress,
+      }) {
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: width,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black12, offset: Offset(0, 2))],
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(12), bottomLeft: Radius.circular(12)),
+            child: Image.asset(image, width: width * 0.3, height: 100, fit: BoxFit.cover),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF00434C))),
+                const SizedBox(height: 4),
+                Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFF00707E))),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress,
+                  color: const Color(0xFF00707E),
+                  backgroundColor: Colors.grey.shade300,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                const SizedBox(height: 4),
+                Text('${(progress * 100).toInt()}% Completed',
+                    style: const TextStyle(fontSize: 10, color: Colors.grey)),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _buildSmallCourse(String title, String imagePath) {
+    return GestureDetector(
+      onTap: () {
+        // doar la Typography & Layout mergem pe pagina nouă
+        if (title == "Typography & Layout Design") {
+          // navigare spre CourseDisplay.dart
+          // contextul trebuie să vină dintr-un builder
+        }
+      },
+      child: Builder(
+        builder: (context) => GestureDetector(
+          onTap: () {
+            if (title == "Typography & Layout Design") {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CourseDisplay(courseTitle: title),
+                ),
+              );
+            }
+          },
+          child: Container(
+            width: 150,
+            margin: const EdgeInsets.only(right: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: Colors.teal[50],
+              image: DecorationImage(
+                image: AssetImage(imagePath),
+                fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(
+                  Colors.black.withOpacity(0.25),
+                  BlendMode.darken,
+                ),
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ),
           ),
-        );
-      },
-    );
-  }
-}
-
-
-class HomeScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 390.w,
-          height: 844.h,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: Colors.white),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -16,
-                top: 674.h,
-                child: Container(
-                  width: 421.w,
-                  height: 152.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 152.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  child: Stack(
-                                    children: [
-                                      Positioned(
-                                        left: 0.w,
-                                        top: 0.h,
-                                        child: Container(
-                                          width: 130.w,
-                                          height: 92.h,
-                                          decoration: ShapeDecoration(
-                                            color: Color(0xFFD9D9D9),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: 0.w,
-                                        top: -14,
-                                        child: Container(
-                                          width: 130.w,
-                                          height: 182.h,
-                                          decoration: BoxDecoration(
-                                            image: DecorationImage(
-                                              image: NetworkImage("https://picsum.photos/130/182"),
-                                              fit: BoxFit.fill,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 96.h,
-                                child: SizedBox(
-                                  width: 130.w,
-                                  child: Text(
-                                    'Animation and Motion Graphics',
-                                    style: TextStyle(
-                                      color: Color(0xFF00434C),
-                                      fontSize: 11.sp,
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      height: 0.h,
-                                      letterSpacing: 0.22.w,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 128.h,
-                                child: Text(
-                                  'Animation Institute of Digital Arts',
-                                  style: TextStyle(
-                                    color: Color(0xFF6C6C6C),
-                                    fontSize: 8.sp,
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    height: 0.h,
-                                    letterSpacing: 0.16.w,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 104.w,
-                                top: 5.h,
-                                child: Container(
-                                  width: 20.85.w,
-                                  height: 24.h,
-                                  padding:  EdgeInsets.all(5.w),
-                                  decoration: ShapeDecoration(
-                                    color: Colors.white.withOpacity(0.6000000238418579),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 142.h,
-                                child: Container(
-                                  width: 22.w,
-                                  height: 10.h,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Container(
-                                        width: 10.w,
-                                        height: 10.h,
-                                        padding:  EdgeInsets.only(
-                                          top: 0.21.w.h,
-                                          left: 0.24.w.w,
-                                          right: 0.24.w.w,
-                                          bottom: 0.75.w.h,
-                                        ),
-                                        clipBehavior: Clip.antiAlias,
-                                        decoration: BoxDecoration(),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [],
-                                        ),
-                                      ),
-                                       SizedBox(width: 2.w),
-                                      Text(
-                                        '4.7',
-                                        style: TextStyle(
-                                          color: Color(0xFF00434C),
-                                          fontSize: 6.sp,
-                                          fontFamily: 'Plus Jakarta Sans',
-                                          height: 0.h,
-                                          letterSpacing: 0.12.w,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 145.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 152.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  child: Stack(
-                                    children: [
-                                      Positioned(
-                                        left: 0.w,
-                                        top: 0.h,
-                                        child: Container(
-                                          width: 130.w,
-                                          height: 92.h,
-                                          decoration: ShapeDecoration(
-                                            color: Color(0xFFD9D9D9),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: -6,
-                                        top: 0.h,
-                                        child: Container(
-                                          width: 141.w,
-                                          height: 94.h,
-                                          decoration: BoxDecoration(
-                                            image: DecorationImage(
-                                              image: NetworkImage("https://picsum.photos/141/94"),
-                                              fit: BoxFit.fill,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 96.h,
-                                child: SizedBox(
-                                  width: 130.w,
-                                  child: Text(
-                                    'Game Design and Development',
-                                    style: TextStyle(
-                                      color: Color(0xFF00434C),
-                                      fontSize: 11.sp,
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      height: 0.h,
-                                      letterSpacing: 0.22.w,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 128.h,
-                                child: Text(
-                                  'Game Development Academy',
-                                  style: TextStyle(
-                                    color: Color(0xFF6C6C6C),
-                                    fontSize: 8.sp,
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    height: 0.h,
-                                    letterSpacing: 0.16.w,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 104.w,
-                                top: 5.h,
-                                child: Container(
-                                  width: 20.85.w,
-                                  height: 24.h,
-                                  padding:  EdgeInsets.all(5.w),
-                                  decoration: ShapeDecoration(
-                                    color: Colors.white.withOpacity(0.6000000238418579),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 142.h,
-                                child: Container(
-                                  width: 22.w,
-                                  height: 10.h,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Container(
-                                        width: 10.w,
-                                        height: 10.h,
-                                        padding:  EdgeInsets.only(
-                                          top: 0.21.w.h,
-                                          left: 0.24.w.w,
-                                          right: 0.24.w.w,
-                                          bottom: 0.75.w.h,
-                                        ),
-                                        clipBehavior: Clip.antiAlias,
-                                        decoration: BoxDecoration(),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [],
-                                        ),
-                                      ),
-                                       SizedBox(width: 2.w),
-                                      Text(
-                                        '4.4',
-                                        style: TextStyle(
-                                          color: Color(0xFF00434C),
-                                          fontSize: 6.sp,
-                                          fontFamily: 'Plus Jakarta Sans',
-                                          height: 0.h,
-                                          letterSpacing: 0.12.w,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 291.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 152.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  child: Stack(
-                                    children: [
-                                      Positioned(
-                                        left: 0.w,
-                                        top: 0.h,
-                                        child: Container(
-                                          width: 130.w,
-                                          height: 92.h,
-                                          decoration: ShapeDecoration(
-                                            color: Color(0xFFD9D9D9),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: -3,
-                                        top: 0.h,
-                                        child: Container(
-                                          width: 144.w,
-                                          height: 96.h,
-                                          decoration: BoxDecoration(
-                                            image: DecorationImage(
-                                              image: NetworkImage("https://picsum.photos/144/96"),
-                                              fit: BoxFit.fill,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 96.h,
-                                child: SizedBox(
-                                  width: 130.w,
-                                  child: Text(
-                                    'Product Design and Innovation ',
-                                    style: TextStyle(
-                                      color: Color(0xFF00434C),
-                                      fontSize: 11.sp,
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      height: 0.h,
-                                      letterSpacing: 0.22.w,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 128.h,
-                                child: Text(
-                                  'Product Design Institute',
-                                  style: TextStyle(
-                                    color: Color(0xFF6C6C6C),
-                                    fontSize: 8.sp,
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    height: 0.h,
-                                    letterSpacing: 0.16.w,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 104.w,
-                                top: 5.h,
-                                child: Container(
-                                  width: 20.85.w,
-                                  height: 24.h,
-                                  padding:  EdgeInsets.all(5.w),
-                                  decoration: ShapeDecoration(
-                                    color: Colors.white.withOpacity(0.6000000238418579),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [],
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 142.h,
-                                child: Container(
-                                  width: 22.w,
-                                  height: 10.h,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Container(
-                                        width: 10.w,
-                                        height: 10.h,
-                                        padding:  EdgeInsets.only(
-                                          top: 0.21.w.h,
-                                          left: 0.24.w.w,
-                                          right: 0.24.w.w,
-                                          bottom: 0.75.w.h,
-                                        ),
-                                        clipBehavior: Clip.antiAlias,
-                                        decoration: BoxDecoration(),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                          children: [],
-                                        ),
-                                      ),
-                                       SizedBox(width: 2.w),
-                                      Text(
-                                        '4.9',
-                                        style: TextStyle(
-                                          color: Color(0xFF00434C),
-                                          fontSize: 6.sp,
-                                          fontFamily: 'Plus Jakarta Sans',
-                                          height: 0.h,
-                                          letterSpacing: 0.12.w,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 44.h,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Welcome ',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 20.sp,
-                          fontFamily: 'Plus Jakarta Sans',
-                          height: 0.h,
-                          letterSpacing: 1.w,
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'Sidra',
-                        style: TextStyle(
-                          color: Color(0xFF00434C),
-                          fontSize: 20.sp,
-                          fontFamily: 'Plus Jakarta Sans',
-                          height: 0.h,
-                          letterSpacing: 1.w,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 138.h,
-                child: Text(
-                  'Continue Watching',
-                  style: TextStyle(
-                    color: Color(0xFF00434C),
-                    fontSize: 18.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    height: 0.h,
-                    letterSpacing: 0.90.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 437.h,
-                child: Text(
-                  'Suggestions for You',
-                  style: TextStyle(
-                    color: Color(0xFF00434C),
-                    fontSize: 18.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    height: 0.h,
-                    letterSpacing: 0.90.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 640.h,
-                child: Text(
-                  'Top Courses',
-                  style: TextStyle(
-                    color: Color(0xFF00434C),
-                    fontSize: 18.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    height: 0.h,
-                    letterSpacing: 0.90.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 387.h,
-                child: Container(
-                  width: 349.w,
-                  height: 33.10.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 110.92.w,
-                          height: 32.92.h,
-                          padding:  EdgeInsets.all(9.46.w),
-                          decoration: ShapeDecoration(
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                width: 0.95.w,
-                                strokeAlign: BorderSide.strokeAlignOutside,
-                                color: Color(0xFF00707E),
-                              ),
-                              borderRadius: BorderRadius.circular(18.92.w),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Graphic Design',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 11.35.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.57.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 120.12.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 104.04.w,
-                          height: 33.10.h,
-                          padding:  EdgeInsets.all(9.46.w),
-                          decoration: ShapeDecoration(
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                width: 0.95.w,
-                                strokeAlign: BorderSide.strokeAlignOutside,
-                                color: Color(0xFF00707E),
-                              ),
-                              borderRadius: BorderRadius.circular(18.92.w),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                'User Interface',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 11.35.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.57.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 232.67.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 116.33.w,
-                          height: 33.10.h,
-                          padding:  EdgeInsets.all(9.46.w),
-                          decoration: ShapeDecoration(
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                width: 0.95.w,
-                                strokeAlign: BorderSide.strokeAlignOutside,
-                                color: Color(0xFF00707E),
-                              ),
-                              borderRadius: BorderRadius.circular(18.92.w),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                'User Experience',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 11.35.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.57.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 91.h,
-                child: Container(
-                  width: 349.w,
-                  height: 30.h,
-                  padding:  EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.w),
-                  decoration: ShapeDecoration(
-                    shape: RoundedRectangleBorder(
-                      side: BorderSide(width: 1.w, color: Color(0xFFD9D9D9)),
-                      borderRadius: BorderRadius.circular(100.w),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Search ',
-                        style: TextStyle(
-                          color: Color(0xFF898787),
-                          fontSize: 12.sp,
-                          fontFamily: 'Plus Jakarta Sans',
-                          height: 0.h,
-                          letterSpacing: 0.24.w,
-                        ),
-                      ),
-                      Container(
-                        width: 15.w,
-                        height: 15.h,
-                        padding:  EdgeInsets.only(
-                          top: 1.25.w.h,
-                          left: 1.25.w.w,
-                          right: 1.05.w.w,
-                          bottom: 1.05.w.h,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 346.w,
-                top: 49.h,
-                child: Container(
-                  width: 20.w,
-                  height: 20.h,
-                  padding:  EdgeInsets.only(
-                    top: 1.67.w.h,
-                    left: 1.67.w.w,
-                    right: 1.67.w.w,
-                    bottom: 0.42.w.h,
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 29.w,
-                top: 172.h,
-                child: Container(
-                  width: 333.w,
-                  height: 77.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 333.w,
-                          height: 77.h,
-                          decoration: ShapeDecoration(
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(width: 1.w, color: Colors.white),
-                              borderRadius: BorderRadius.circular(5.w),
-                            ),
-                            shadows: [
-                              BoxShadow(
-                                color: Color(0x3F000000),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                                spreadRadius: 0,
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 9.w,
-                        top: 10.h,
-                        child: Container(
-                          width: 87.w,
-                          height: 58.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 87.w,
-                                  height: 58.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 87.w,
-                                  height: 58.h,
-                                  decoration: ShapeDecoration(
-                                    image: DecorationImage(
-                                      image: NetworkImage("https://picsum.photos/87/58"),
-                                      fit: BoxFit.fill,
-                                    ),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 9.w,
-                        top: 10.h,
-                        child: Container(
-                          width: 87.w,
-                          height: 58.h,
-                          decoration: ShapeDecoration(
-                            color: Color(0x5900707E),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 55.h,
-                        child: Container(
-                          width: 205.w,
-                          height: 6.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 205.w,
-                                  height: 6.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 167.31.w,
-                                  height: 6.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFF00707E),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 13.h,
-                        child: Text(
-                          'UI/UX Design Essentials',
-                          style: TextStyle(
-                            color: Color(0xFF00434C),
-                            fontSize: 14.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.28.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 31.h,
-                        child: Text(
-                          'Tech Innovations University',
-                          style: TextStyle(
-                            color: Color(0xFF00707E),
-                            fontSize: 7.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.14.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 266.w,
-                        top: 64.h,
-                        child: Text(
-                          '79% Completed',
-                          style: TextStyle(
-                            color: Color(0xFF6C6C6C),
-                            fontSize: 6.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.12.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 42.h,
-                        child: Container(
-                          width: 21.w,
-                          height: 9.h,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Opacity(
-                                opacity: 0.90,
-                                child: Container(
-                                  width: 9.w,
-                                  height: 9.h,
-                                  padding:  EdgeInsets.only(
-                                    top: 0.19.w.h,
-                                    left: 0.22.w.w,
-                                    right: 0.22.w.w,
-                                    bottom: 0.67.w.h,
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [],
-                                  ),
-                                ),
-                              ),
-                               SizedBox(width: 2.w),
-                              Text(
-                                '4.9',
-                                style: TextStyle(
-                                  color: Color(0xFF00707E),
-                                  fontSize: 6.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.12.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 29.w,
-                top: 259.h,
-                child: Container(
-                  width: 333.w,
-                  height: 77.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 333.w,
-                          height: 77.h,
-                          decoration: ShapeDecoration(
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(width: 1.w, color: Colors.white),
-                              borderRadius: BorderRadius.circular(5.w),
-                            ),
-                            shadows: [
-                              BoxShadow(
-                                color: Color(0x3F000000),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                                spreadRadius: 0,
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 9.w,
-                        top: 10.h,
-                        child: Container(
-                          width: 87.w,
-                          height: 58.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 87.w,
-                                  height: 58.h,
-                                  decoration: BoxDecoration(color: Color(0xFFD9D9D9)),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 87.w,
-                                  height: 58.h,
-                                  decoration: ShapeDecoration(
-                                    image: DecorationImage(
-                                      image: NetworkImage("https://picsum.photos/87/58"),
-                                      fit: BoxFit.fill,
-                                    ),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 9.w,
-                        top: 10.h,
-                        child: Container(
-                          width: 87.w,
-                          height: 58.h,
-                          decoration: ShapeDecoration(
-                            color: Color(0x5900707E),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 55.h,
-                        child: Container(
-                          width: 205.w,
-                          height: 6.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 205.w,
-                                  height: 6.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 69.w,
-                                  height: 6.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFF00707E),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 13.h,
-                        child: Text(
-                          'Graphic Design Fundamentals',
-                          style: TextStyle(
-                            color: Color(0xFF00434C),
-                            fontSize: 14.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.28.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 31.h,
-                        child: Text(
-                          'Creative Arts Institute',
-                          style: TextStyle(
-                            color: Color(0xFF00707E),
-                            fontSize: 7.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.14.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 266.w,
-                        top: 64.h,
-                        child: Text(
-                          '35% Completed',
-                          style: TextStyle(
-                            color: Color(0xFF6C6C6C),
-                            fontSize: 6.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.12.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 110.w,
-                        top: 42.h,
-                        child: Container(
-                          width: 21.w,
-                          height: 9.h,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 9.w,
-                                height: 9.h,
-                                padding:  EdgeInsets.only(
-                                  top: 0.19.w.h,
-                                  left: 0.22.w.w,
-                                  right: 0.22.w.w,
-                                  bottom: 0.67.w.h,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [],
-                                ),
-                              ),
-                               SizedBox(width: 2.w),
-                              Text(
-                                '4.7',
-                                style: TextStyle(
-                                  color: Color(0xFF00707E),
-                                  fontSize: 6.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.12.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 353.h,
-                child: Text(
-                  'Categories',
-                  style: TextStyle(
-                    color: Color(0xFF00434C),
-                    fontSize: 18.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    height: 0.h,
-                    letterSpacing: 0.90.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 336.w,
-                top: 363.h,
-                child: Text(
-                  'See All',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF6C6C6C),
-                    fontSize: 10.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    decoration: TextDecoration.underline,
-                    height: 0.h,
-                    letterSpacing: 0.20.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 336.w,
-                top: 447.h,
-                child: Text(
-                  'See All',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF6C6C6C),
-                    fontSize: 10.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    decoration: TextDecoration.underline,
-                    height: 0.h,
-                    letterSpacing: 0.20.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 336.w,
-                top: 649.h,
-                child: Text(
-                  'See All',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF6C6C6C),
-                    fontSize: 10.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    decoration: TextDecoration.underline,
-                    height: 0.h,
-                    letterSpacing: 0.20.w,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 21.w,
-                top: 472.h,
-                child: Container(
-                  width: 130.w,
-                  height: 152.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 92.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: -67.19,
-                                child: Container(
-                                  width: 135.w,
-                                  height: 172.19.h,
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: NetworkImage("https://picsum.photos/135/172"),
-                                      fit: BoxFit.fill,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 96.h,
-                        child: SizedBox(
-                          width: 130.w,
-                          child: Text(
-                            'Typography and Layout Design',
-                            style: TextStyle(
-                              color: Color(0xFF00434C),
-                              fontSize: 11.sp,
-                              fontFamily: 'Plus Jakarta Sans',
-                              height: 0.h,
-                              letterSpacing: 0.22.w,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 128.h,
-                        child: Text(
-                          'Visual Communication College',
-                          style: TextStyle(
-                            color: Color(0xFF6C6C6C),
-                            fontSize: 8.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.16.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 104.w,
-                        top: 5.h,
-                        child: Container(
-                          width: 20.85.w,
-                          height: 24.h,
-                          padding:  EdgeInsets.all(5.w),
-                          decoration: ShapeDecoration(
-                            color: Colors.white.withOpacity(0.6000000238418579),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 142.h,
-                        child: Container(
-                          width: 22.w,
-                          height: 10.h,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 10.w,
-                                height: 10.h,
-                                padding:  EdgeInsets.only(
-                                  top: 0.21.w.h,
-                                  left: 0.24.w.w,
-                                  right: 0.24.w.w,
-                                  bottom: 0.75.w.h,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [],
-                                ),
-                              ),
-                               SizedBox(width: 2.w),
-                              Text(
-                                '4.7',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 6.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.12.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 166.w,
-                top: 472.h,
-                child: Container(
-                  width: 130.w,
-                  height: 152.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 92.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0.w,
-                                top: -47,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 162.50.h,
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: NetworkImage("https://picsum.photos/130/162"),
-                                      fit: BoxFit.fill,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 96.h,
-                        child: SizedBox(
-                          width: 130.w,
-                          child: Text(
-                            'Branding and Identity Design',
-                            style: TextStyle(
-                              color: Color(0xFF00434C),
-                              fontSize: 11.sp,
-                              fontFamily: 'Plus Jakarta Sans',
-                              height: 0.h,
-                              letterSpacing: 0.22.w,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 128.h,
-                        child: Text(
-                          'Innovation and Design School',
-                          style: TextStyle(
-                            color: Color(0xFF6C6C6C),
-                            fontSize: 8.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.16.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 104.w,
-                        top: 5.h,
-                        child: Container(
-                          width: 20.85.w,
-                          height: 24.h,
-                          padding:  EdgeInsets.all(5.w),
-                          decoration: ShapeDecoration(
-                            color: Colors.white.withOpacity(0.6000000238418579),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 142.h,
-                        child: Container(
-                          width: 22.w,
-                          height: 10.h,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 10.w,
-                                height: 10.h,
-                                padding:  EdgeInsets.only(
-                                  top: 0.21.w.h,
-                                  left: 0.24.w.w,
-                                  right: 0.24.w.w,
-                                  bottom: 0.75.w.h,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [],
-                                ),
-                              ),
-                               SizedBox(width: 2.w),
-                              Text(
-                                '4.4',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 6.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.12.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 311.w,
-                top: 472.h,
-                child: Container(
-                  width: 130.w,
-                  height: 152.h,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0.w,
-                        top: 0.h,
-                        child: Container(
-                          width: 130.w,
-                          height: 92.h,
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                left: 0.w,
-                                top: 0.h,
-                                child: Container(
-                                  width: 130.w,
-                                  height: 92.h,
-                                  decoration: ShapeDecoration(
-                                    color: Color(0xFFD9D9D9),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: -3,
-                                top: -0.59,
-                                child: Container(
-                                  width: 117.w,
-                                  height: 92.28.h,
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: NetworkImage("https://picsum.photos/117/92"),
-                                      fit: BoxFit.fill,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 96.h,
-                        child: SizedBox(
-                          width: 130.w,
-                          child: Text(
-                            'Web Design Fundamentals',
-                            style: TextStyle(
-                              color: Color(0xFF00434C),
-                              fontSize: 11.sp,
-                              fontFamily: 'Plus Jakarta Sans',
-                              height: 0.h,
-                              letterSpacing: 0.22.w,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 128.h,
-                        child: Text(
-                          'Web Development University',
-                          style: TextStyle(
-                            color: Color(0xFF6C6C6C),
-                            fontSize: 8.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            height: 0.h,
-                            letterSpacing: 0.16.w,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 104.w,
-                        top: 5.h,
-                        child: Container(
-                          width: 20.85.w,
-                          height: 24.h,
-                          padding:  EdgeInsets.all(5.w),
-                          decoration: ShapeDecoration(
-                            color: Colors.white.withOpacity(0.6000000238418579),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.w)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0.w,
-                        top: 142.h,
-                        child: Container(
-                          width: 22.w,
-                          height: 10.h,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 10.w,
-                                height: 10.h,
-                                padding:  EdgeInsets.only(
-                                  top: 0.21.w.h,
-                                  left: 0.24.w.w,
-                                  right: 0.24.w.w,
-                                  bottom: 0.75.w.h,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [],
-                                ),
-                              ),
-                               SizedBox(width: 2.w),
-                              Text(
-                                '4.9',
-                                style: TextStyle(
-                                  color: Color(0xFF00434C),
-                                  fontSize: 6.sp,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  height: 0.h,
-                                  letterSpacing: 0.12.w,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0.w,
-                top: 5.h,
-                child: Container(
-                  width: 390.w,
-                  height: 35.h,
-                  padding:  EdgeInsets.only(top: 1.w.h, left: 24.w.w, right: 24.w.w, bottom: 9.w.h),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                       SizedBox(width: 286.w),
-                      Container(
-                        width: 46.w,
-                        height: 17.h,
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              left: 0.w,
-                              top: 0.h,
-                              child: Container(
-                                width: 17.w,
-                                height: 17.h,
-                                child: Stack(
-                                  children: [
-                                    Positioned(
-                                      left: 0.w,
-                                      top: 0.h,
-                                      child: Container(width: 17.w, height: 17.h),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              left: 16.w,
-                              top: 0.h,
-                              child: Container(
-                                width: 17.w,
-                                height: 17.h,
-                                child: Stack(children: []),
-                              ),
-                            ),
-                            Positioned(
-                              left: 38.w,
-                              top: 1.h,
-                              child: Container(
-                                width: 8.w,
-                                height: 15.h,
-                                child: Stack(children: []),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
-      ],
+      ),
     );
   }
+
 }

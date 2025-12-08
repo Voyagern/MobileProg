@@ -9,9 +9,14 @@ class CourseDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Create controller with received courseId
-    final DetailsController controller =
-    Get.put(DetailsController(courseId), tag: courseId);
+    // Injectăm controlerul pentru acest curs
+    final controller = Get.put(
+      DetailsController(
+        Get.find(), // getCourseDetails UseCase
+        courseId,
+      ),
+      tag: courseId,
+    );
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -20,13 +25,23 @@ class CourseDisplay extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
+        // dacă nu există detalii → UI fallback
+        if (controller.course == null) {
+          return const Center(
+            child: Text(
+              "Course details not available.",
+              style: TextStyle(fontSize: 18),
+            ),
+          );
+        }
+
         final course = controller.course!;
 
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ Header image + icons + play
+              // ------------------ HEADER IMAGE ------------------
               Stack(
                 children: [
                   Image.network(
@@ -34,14 +49,9 @@ class CourseDisplay extends StatelessWidget {
                     height: 260,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 260,
-                      color: Colors.grey.shade300,
-                      child:
-                      const Icon(Icons.broken_image, size: 40, color: Colors.grey),
-                    ),
                   ),
 
+                  // Back Button
                   Positioned(
                     top: 40,
                     left: 16,
@@ -54,6 +64,7 @@ class CourseDisplay extends StatelessWidget {
                     ),
                   ),
 
+                  // Bookmark Button
                   Positioned(
                     top: 40,
                     right: 16,
@@ -65,26 +76,16 @@ class CourseDisplay extends StatelessWidget {
                       ),
                     ),
                   ),
-
-                  Positioned.fill(
-                    child: Center(
-                      child: CircleAvatar(
-                        radius: 35,
-                        backgroundColor: Colors.white.withOpacity(0.85),
-                        child: const Icon(Icons.play_arrow,
-                            size: 40, color: Colors.teal),
-                      ),
-                    ),
-                  ),
                 ],
               ),
 
+              // ------------------- DETAILS CONTENT -------------------
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ✅ Title & Price
+                    // TITLE + PRICE
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -113,8 +114,7 @@ class CourseDisplay extends StatelessWidget {
 
                     Text(
                       course.institute,
-                      style:
-                      TextStyle(fontSize: 15, color: Colors.grey.shade800),
+                      style: TextStyle(fontSize: 15, color: Colors.grey.shade800),
                     ),
 
                     const SizedBox(height: 6),
@@ -128,7 +128,8 @@ class CourseDisplay extends StatelessWidget {
                               fontSize: 13, color: Colors.grey.shade700),
                         ),
                         const SizedBox(width: 12),
-                        const Icon(Icons.star, size: 18, color: Colors.amber),
+                        const Icon(Icons.star,
+                            size: 18, color: Colors.amber),
                         Text(
                           " ${course.rating}",
                           style: const TextStyle(fontSize: 13),
@@ -136,16 +137,16 @@ class CourseDisplay extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
 
+                    // ---------------- DESCRIPTION ----------------
                     const Text(
-                      "Course Details",
+                      "Course Description",
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF00434C)),
                     ),
-
                     const SizedBox(height: 10),
 
                     Text(
@@ -156,17 +157,9 @@ class CourseDisplay extends StatelessWidget {
 
                     const SizedBox(height: 25),
 
-                    _infoItem(Icons.menu_book, "Lectures",
-                        "${course.lectures}+ Lectures"),
-                    _infoItem(
-                        Icons.timer, "Learning Time", course.duration),
-                    _infoItem(Icons.verified, "Certification",
-                        course.certification),
-
-                    const SizedBox(height: 25),
-
+                    // ---------------- SKILLS TAGS ---------------
                     const Text(
-                      "Skills",
+                      "Skills You Will Learn",
                       style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -197,8 +190,9 @@ class CourseDisplay extends StatelessWidget {
                           .toList(),
                     ),
 
-                    const SizedBox(height: 35),
+                    const SizedBox(height: 40),
 
+                    // ENROLL BUTTON
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -218,11 +212,11 @@ class CourseDisplay extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
 
                     Center(
                       child: Text(
-                        "Start your 7-day free Trial",
+                        "Start your 7-day free trial",
                         style: TextStyle(
                             fontSize: 13, color: Colors.grey.shade700),
                       ),
@@ -236,29 +230,6 @@ class CourseDisplay extends StatelessWidget {
           ),
         );
       }),
-    );
-  }
-
-  Widget _infoItem(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Colors.teal),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: TextStyle(
-                fontSize: 14, color: Colors.grey.shade700),
-          ),
-        ],
-      ),
     );
   }
 }
